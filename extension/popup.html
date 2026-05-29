@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LazzyWork AI</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      padding: 16px;
+      width: 260px;
+      margin: 0;
+      text-align: center;
+    }
+    p { font-size: 13px; color: #444; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <p>LazzyWork opens in the <strong>side panel</strong> beside your page.</p>
+  <p>Click the extension icon in the toolbar, or use the panel on the right edge of Chrome.</p>
+  <script>
+    if (chrome.sidePanel?.open) {
+      chrome.windows.getCurrent().then((w) => {
+        if (w?.id != null) chrome.sidePanel.open({ windowId: w.id });
+      });
+    }
+  </script>
+</body>
+</html>

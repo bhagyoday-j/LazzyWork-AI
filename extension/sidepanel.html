@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LazzyWork AI</title>
+  <link rel="stylesheet" href="panel.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-titles">
+      <h1>LazzyWork AI</h1>
+      <p class="header-sub">Agent runs on the page — watch it live here</p>
+    </div>
+    <a href="options.html" target="_blank" class="settings-link" title="Full settings">⚙</a>
+  </header>
+
+  <div class="panel-body">
+    <section class="api-section" id="api-section">
+      <details id="api-details" class="api-details">
+        <summary>
+          <span>API Key</span>
+          <span id="api-key-badge" class="api-badge hidden">Not set</span>
+        </summary>
+        <div class="api-fields">
+          <label for="provider-preset">Provider</label>
+          <select id="provider-preset">
+            <option value="openai">OpenAI</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="grok">Grok (xAI)</option>
+            <option value="custom">Custom</option>
+          </select>
+
+          <label for="api-key">API Key</label>
+          <div class="api-key-row">
+            <input
+              type="password"
+              id="api-key"
+              autocomplete="off"
+              placeholder="Paste your API key here"
+            />
+            <button type="button" id="toggle-key" class="btn-icon" title="Show/hide key">👁</button>
+          </div>
+
+          <label for="base-url">Base URL</label>
+          <input type="url" id="base-url" placeholder="https://api.openai.com/v1" />
+
+          <label for="model">Model</label>
+          <input type="text" id="model" placeholder="gpt-4o-mini" />
+
+          <button type="button" id="save-api" class="btn-save-api">Save API Key</button>
+          <p id="api-save-status" class="api-save-status" aria-live="polite"></p>
+        </div>
+      </details>
+    </section>
+
+    <p id="tab-warning" class="tab-warning hidden" role="status"></p>
+
+    <section class="prompt-section">
+      <label for="task-prompt">What should I do?</label>
+      <textarea
+        id="task-prompt"
+        rows="3"
+        placeholder="e.g. Search for weather in London on Google"
+      ></textarea>
+      <button id="run-task" type="button" class="btn-primary">Run Task</button>
+      <button id="stop-task" type="button" class="btn-secondary hidden">Stop</button>
+    </section>
+
+    <section class="status-section">
+      <div class="status-row">
+        <span class="label">Status</span>
+        <span id="status-text" class="value">Idle</span>
+      </div>
+      <div class="status-row">
+        <span class="label">Step</span>
+        <span id="step-text" class="value">—</span>
+      </div>
+      <div class="status-row">
+        <span class="label">Page</span>
+        <span id="page-text" class="value">—</span>
+      </div>
+    </section>
+
+    <section class="thought-section">
+      <h2>AI Thought</h2>
+      <p id="thought-text" class="thought-box">—</p>
+    </section>
+
+    <section class="log-section">
+      <h2>Activity</h2>
+      <ul id="activity-log" class="activity-log"></ul>
+    </section>
+  </div>
+
+  <script src="lib/settings.js"></script>
+  <script src="lib/tabs.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>

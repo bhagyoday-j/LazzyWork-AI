@@ -1,0 +1,16 @@
+{
+  "name": "lazzywork-ai",
+  "version": "1.0.0",
+  "description": "LazzyWork AI — agentic browser automation (Chrome extension + Node backend)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "icons": "node scripts/generate-icons.js"
+  },
+  "keywords": ["chrome-extension", "browser-automation", "ai-agent"],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
