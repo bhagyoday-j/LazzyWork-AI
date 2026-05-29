@@ -117,6 +117,27 @@
       (el.innerText || el.value || "").trim().slice(0, 60);
 
     const type = el.getAttribute("type") || tag;
+    
+    // Get element position
+    const rect = el.getBoundingClientRect();
+    const position = { x: Math.round(rect.left), y: Math.round(rect.top) };
+    
+    // Get element state
+    const disabled = el.disabled || el.getAttribute("aria-disabled") === "true" || el.getAttribute("disabled") !== null;
+    const readonly = el.readOnly || el.getAttribute("readonly") !== null;
+    
+    // Get associated label for form elements
+    let associatedLabel = "";
+    if (el.labels && el.labels.length > 0) {
+      associatedLabel = el.labels[0].innerText || el.labels[0].textContent || "";
+    }
+    
+    // Get validation message if any
+    let validationMsg = el.validationMessage || "";
+    if (el.getAttribute("aria-invalid") === "true") {
+      const errorEl = document.querySelector(`[aria-describedby="${el.id}-error"]`);
+      if (errorEl) validationMsg = errorEl.textContent || "";
+    }
 
     return {
       selector: buildBestSelector(el),
@@ -124,6 +145,11 @@
       type,
       label: label || "",
       href: el.href || "",
+      position,
+      disabled,
+      readonly,
+      associatedLabel,
+      validationMsg,
     };
   }
 
@@ -171,6 +197,8 @@
         return extract(selector);
       case "wait":
         return wait(Number(value) || 1000);
+      case "scroll":
+        return scroll(selector, value);
       case "navigate":
         if (url) {
           window.location.href = url;
@@ -228,6 +256,19 @@
     const duration = Math.min(Math.max(ms, 100), 10000);
     await new Promise((r) => setTimeout(r, duration));
     return { success: true, data: { waited: duration } };
+  }
+
+  function scroll(selector, value) {
+    if (selector) {
+      const el = queryElement(selector);
+      if (!el) return { success: false, error: `Element not found: ${selector}` };
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+      return { success: true, data: { scrolledTo: selector } };
+    } else {
+      const scrollBy = parseInt(value) || 300;
+      window.scrollBy({ top: scrollBy, behavior: "smooth" });
+      return { success: true, data: { scrolledBy: scrollBy } };
+    }
   }
 
   function queryElement(selector) {
