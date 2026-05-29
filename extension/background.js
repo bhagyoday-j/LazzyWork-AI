@@ -177,6 +177,7 @@ async function handleStartTask(task, settings, port) {
           baseUrl: settings.baseUrl,
           model: settings.model,
         },
+        tavilyApiKey: settings.tavilyApiKey || "",
       };
 
       let plan;
@@ -189,7 +190,7 @@ async function handleStartTask(task, settings, port) {
 
       if (state.abort) return;
 
-      const { thought, action, selector, value, url, done } = plan;
+      const { thought, action, selector, value, url, done, searchResult, searchError } = plan;
 
       notifyProgress({
         status: `Step ${step}: ${action}`,
@@ -381,7 +382,7 @@ async function getPageContext(tabId) {
 async function executeAction(tabId, plan, state) {
   if (state.abort) return { success: false, error: "Aborted" };
 
-  const { action, selector, value, url } = plan;
+  const { action, selector, value, url, searchResult, searchError } = plan;
 
   if (action === "navigate") {
     if (!url) return { success: false, error: "Navigate requires url" };
@@ -397,6 +398,8 @@ async function executeAction(tabId, plan, state) {
       selector,
       value,
       url,
+      searchResult,
+      searchError,
     });
     return response || { success: false, error: "No response from content script" };
   } catch (err) {

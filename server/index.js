@@ -4,7 +4,7 @@
 
 const http = require("http");
 const { planNextStep } = require("./agent/planner");
-const { formatStepResponse } = require("./agent/executor");
+const { formatStepResponse, handleSearch } = require("./agent/executor");
 const { SessionMemory } = require("./agent/memory");
 
 const PORT = Number(process.env.PORT) || 3847;
@@ -75,7 +75,19 @@ const server = http.createServer(async (req, res) => {
 
       memory.recordStep(body.step, step.raw, step.parsed);
 
-      const response = formatStepResponse(step.parsed);
+      let response = formatStepResponse(step.parsed);
+      
+      // Handle search action server-side
+      if (step.parsed.action === "search") {
+        try {
+          const searchResult = await handleSearch(step.parsed.value, body.tavilyApiKey);
+          response.searchResult = searchResult;
+        } catch (searchErr) {
+          console.error("[LazzyWork Server] Search error:", searchErr.message);
+          response.searchError = searchErr.message;
+        }
+      }
+
       sendJson(res, 200, response);
       return;
     }

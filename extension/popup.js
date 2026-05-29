@@ -213,6 +213,7 @@ async function runTask() {
       model: settings.model,
       serverUrl: settings.serverUrl,
       maxSteps: settings.maxSteps,
+      tavilyApiKey: settings.tavilyApiKey || "",
     },
   });
 }

@@ -5,7 +5,7 @@
 const { SYSTEM_PROMPT, buildUserPrompt } = require("./prompts");
 const { alignLlmConfig, formatLlmError } = require("./provider");
 
-const VALID_ACTIONS = new Set(["click", "type", "navigate", "extract", "wait"]);
+const VALID_ACTIONS = new Set(["click", "type", "navigate", "extract", "wait", "search"]);
 
 /**
  * @param {object} params
@@ -44,6 +44,47 @@ async function planNextStep({ task, step, maxSteps, pageContext, memory, llm }) 
   return { parsed, raw };
 }
 
+const FETCH_TIMEOUT_MS = 30_000; // 30 s — generous for first-connection TLS handshake
+const MAX_RETRIES = 2;
+
+/**
+ * fetch() wrapper that aborts after FETCH_TIMEOUT_MS and retries on transient
+ * network errors (ECONNRESET, ETIMEDOUT, UND_ERR_CONNECT_TIMEOUT, etc.).
+ */
+async function fetchWithRetry(url, options, retries = MAX_RETRIES) {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+    try {
+      const res = await fetch(url, { ...options, signal: controller.signal });
+      clearTimeout(timer);
+      return res;
+    } catch (err) {
+      clearTimeout(timer);
+      const isTransient =
+        err.name === "AbortError" ||
+        /ECONNRESET|ETIMEDOUT|UND_ERR_CONNECT_TIMEOUT|UND_ERR_SOCKET|fetch failed/i.test(
+          err.message + (err.cause?.message || "") + (err.cause?.code || "")
+        );
+
+      if (isTransient && attempt < retries) {
+        const delay = 1000 * (attempt + 1); // 1 s, 2 s …
+        console.warn(
+          `[LazzyWork] Network error on attempt ${attempt + 1}/${retries + 1} — retrying in ${delay}ms: ${err.cause?.message || err.message}`
+        );
+        await new Promise((r) => setTimeout(r, delay));
+        continue;
+      }
+
+      // Wrap with a friendlier message so the client knows it's connectivity
+      const cause = err.cause?.message || err.message;
+      throw new Error(
+        `Cannot reach ${new URL(url).hostname} — check your internet connection or firewall. (${cause})`
+      );
+    }
+  }
+}
+
 async function callChatCompletions({ baseUrl, apiKey, model, messages }) {
   const url = `${baseUrl}/chat/completions`;
   const headers = {
@@ -63,7 +104,7 @@ async function callChatCompletions({ baseUrl, apiKey, model, messages }) {
     max_tokens: 800,
   };
 
-  let res = await fetch(url, {
+  let res = await fetchWithRetry(url, {
     method: "POST",
     headers,
     body: JSON.stringify({
@@ -74,7 +115,7 @@ async function callChatCompletions({ baseUrl, apiKey, model, messages }) {
 
   // Some compatible endpoints reject response_format
   if (!res.ok && res.status === 400) {
-    res = await fetch(url, {
+    res = await fetchWithRetry(url, {
       method: "POST",
       headers,
       body: JSON.stringify(basePayload),
@@ -128,6 +169,9 @@ function validateAction(obj) {
   }
   if (obj.action === "type" && obj.value === "") {
     throw new Error("type action requires value");
+  }
+  if (obj.action === "search" && obj.value === "") {
+    throw new Error("search action requires value (search query)");
   }
 }
 

@@ -7,9 +7,11 @@ const fields = {
   apiKey: document.getElementById("api-key"),
   baseUrl: document.getElementById("base-url"),
   model: document.getElementById("model"),
+  tavilyApiKey: document.getElementById("tavily-api-key"),
   serverUrl: document.getElementById("server-url"),
   maxSteps: document.getElementById("max-steps"),
   toggleKey: document.getElementById("toggle-key"),
+  toggleTavilyKey: document.getElementById("toggle-tavily-key"),
 };
 
 const saveStatus = document.getElementById("save-status");
@@ -22,6 +24,12 @@ async function loadSettings() {
   fields.providerPreset.value = stored.providerPreset;
   fields.baseUrl.value = stored.baseUrl;
   fields.model.value = stored.model;
+  fields.tavilyApiKey.value = "";
+  if (stored.tavilyApiKey) {
+    fields.tavilyApiKey.placeholder = `Saved (${LazzySettings.maskKey(stored.tavilyApiKey)}) — paste to replace`;
+  } else {
+    fields.tavilyApiKey.placeholder = "tvly-… (optional)";
+  }
   fields.serverUrl.value = stored.serverUrl;
   fields.maxSteps.value = stored.maxSteps;
 
@@ -50,14 +58,22 @@ fields.toggleKey.addEventListener("click", () => {
   fields.toggleKey.textContent = show ? "Hide" : "Show";
 });
 
+fields.toggleTavilyKey.addEventListener("click", () => {
+  const show = fields.tavilyApiKey.type === "password";
+  fields.tavilyApiKey.type = show ? "text" : "password";
+  fields.toggleTavilyKey.textContent = show ? "Hide" : "Show";
+});
+
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
 
   const apiKeyInput = fields.apiKey.value.trim();
+  const tavilyApiKeyInput = fields.tavilyApiKey.value.trim();
   const payload = {
     providerPreset: fields.providerPreset.value,
     baseUrl: fields.baseUrl.value.trim(),
     model: fields.model.value.trim(),
+    tavilyApiKey: tavilyApiKeyInput || undefined,
     serverUrl: fields.serverUrl.value.trim(),
     maxSteps: fields.maxSteps.value,
   };
@@ -81,6 +97,12 @@ form.addEventListener("submit", async (e) => {
 
   fields.apiKey.value = "";
   fields.apiKey.placeholder = `Saved (${LazzySettings.maskKey(saved.apiKey)}) — paste to replace`;
+  fields.tavilyApiKey.value = "";
+  if (saved.tavilyApiKey) {
+    fields.tavilyApiKey.placeholder = `Saved (${LazzySettings.maskKey(saved.tavilyApiKey)}) — paste to replace`;
+  } else {
+    fields.tavilyApiKey.placeholder = "tvly-… (optional)";
+  }
   saveStatus.textContent = "Saved!";
   saveStatus.style.color = "#16a34a";
   setTimeout(() => {

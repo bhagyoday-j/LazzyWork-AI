@@ -50,6 +50,20 @@
       </fieldset>
 
       <fieldset>
+        <legend>Web Search (Optional)</legend>
+
+        <label for="tavily-api-key">Tavily API Key</label>
+        <div class="api-key-row">
+          <input type="password" id="tavily-api-key" autocomplete="off" placeholder="tvly-… (optional)" />
+          <button type="button" id="toggle-tavily-key" class="btn-icon" title="Show/hide key">Show</button>
+        </div>
+        <p class="hint">
+          Optional: Enable real-time web search. Get a key at <a href="https://tavily.com" target="_blank">tavily.com</a>.
+          Leave blank to disable web search.
+        </p>
+      </fieldset>
+
+      <fieldset>
         <legend>Agent Server</legend>
 
         <label for="server-url">Backend URL</label>

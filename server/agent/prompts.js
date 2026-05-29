@@ -15,15 +15,16 @@ Allowed actions:
 - navigate: go to URL (requires url, set selector and value to "")
 - extract: read text from element or page (selector optional; empty selector = page body)
 - wait: pause in milliseconds (set value to ms, selector to "")
+- search: search the web for real-time information (requires value as search query, set selector and url to "")
 
 When the user's task is fully complete, set "done": true and use action "wait" or repeat last state with done true.
 
 Response schema (strict):
 {
   "thought": "reasoning for this step",
-  "action": "click | type | navigate | extract | wait",
+  "action": "click | type | navigate | extract | wait | search",
   "selector": "CSS selector or empty string",
-  "value": "text for type/wait ms for wait or empty",
+  "value": "text for type/search query/wait ms for wait or empty",
   "url": "full URL for navigate or empty",
   "done": false
 }`;

@@ -185,7 +185,7 @@
     return path.join(" > ");
   }
 
-  async function executeAction({ action, selector, value, url }) {
+  async function executeAction({ action, selector, value, url, searchResult, searchError }) {
     console.log("[LazzyWork] action:", action, selector, value);
 
     switch (action) {
@@ -205,6 +205,15 @@
           return { success: true, data: { url } };
         }
         return { success: false, error: "navigate requires url in plan" };
+      case "search":
+        // Search is handled server-side, just return the result
+        if (searchError) {
+          return { success: false, error: searchError };
+        }
+        if (searchResult) {
+          return { success: true, data: { searchResult } };
+        }
+        return { success: false, error: "search action requires searchResult from server" };
       default:
         return { success: false, error: `Unknown action: ${action}` };
     }

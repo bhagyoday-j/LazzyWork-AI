@@ -2,7 +2,7 @@
  * Shared settings helpers — chrome.storage.local for API keys & provider config
  */
 const LazzySettings = (function () {
-  const STORAGE_KEYS = ["apiKey", "baseUrl", "model", "serverUrl", "maxSteps", "providerPreset"];
+  const STORAGE_KEYS = ["apiKey", "baseUrl", "model", "serverUrl", "maxSteps", "providerPreset", "tavilyApiKey"];
 
   const DEFAULTS = {
     baseUrl: "https://api.openai.com/v1",
@@ -10,6 +10,7 @@ const LazzySettings = (function () {
     serverUrl: "http://localhost:3847",
     maxSteps: 20,
     providerPreset: "openai",
+    tavilyApiKey: "",
   };
 
   const PRESETS = {
@@ -48,6 +49,7 @@ const LazzySettings = (function () {
       serverUrl: stored.serverUrl || DEFAULTS.serverUrl,
       maxSteps: Number(stored.maxSteps) || DEFAULTS.maxSteps,
       providerPreset: stored.providerPreset || DEFAULTS.providerPreset,
+      tavilyApiKey: stored.tavilyApiKey || DEFAULTS.tavilyApiKey,
     };
 
     const apiKeyRaw = input.apiKey != null ? String(input.apiKey).trim() : current.apiKey;
@@ -64,6 +66,7 @@ const LazzySettings = (function () {
         Math.max(1, Number(input.maxSteps ?? current.maxSteps) || DEFAULTS.maxSteps)
       ),
       providerPreset: input.providerPreset || current.providerPreset || DEFAULTS.providerPreset,
+      tavilyApiKey: input.tavilyApiKey !== undefined ? String(input.tavilyApiKey).trim() : current.tavilyApiKey,
     };
 
     const { settings } = alignWithApiKey(payload);
@@ -178,6 +181,7 @@ const LazzySettings = (function () {
       serverUrl: stored.serverUrl || DEFAULTS.serverUrl,
       maxSteps: Number(stored.maxSteps) || DEFAULTS.maxSteps,
       providerPreset: stored.providerPreset || DEFAULTS.providerPreset,
+      tavilyApiKey: stored.tavilyApiKey || DEFAULTS.tavilyApiKey,
     };
 
     const { settings, adjusted } = alignWithApiKey(raw);
