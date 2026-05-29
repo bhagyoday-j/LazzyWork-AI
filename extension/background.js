@@ -53,6 +53,11 @@ chrome.runtime.onConnect.addListener((port) => {
       handleStartTask(msg.task, msg.settings, port);
     } else if (msg.type === "stopTask") {
       stopAllTasks();
+    } else if (msg.type === "manualClickConfirm") {
+      // User confirmed they clicked the element manually
+      for (const state of activeTasks.values()) {
+        state.manualClickDone = true;
+      }
     }
   });
 });
@@ -228,6 +233,16 @@ async function handleStartTask(task, settings, port) {
         result = await executeAction(tab.id, plan, state);
       }
 
+      // If a click still failed after all retries, ask the user to click manually
+      if (!result.success && action === "click" && !state.abort) {
+        const manualResult = await requestManualClick(tab.id, selector, state, step, maxSteps, thought);
+        if (manualResult.aborted) {
+          notifyComplete({ success: false, message: "Stopped by user." });
+          return;
+        }
+        result = manualResult;
+      }
+
       history.push({ step, plan, result });
 
       if (!result.success && action !== "wait") {
@@ -255,6 +270,46 @@ async function handleStartTask(task, settings, port) {
   } finally {
     activeTasks.delete(taskId);
   }
+}
+
+/**
+ * When the agent cannot click an element automatically, highlight it and
+ * ask the user to click it manually, then wait for confirmation.
+ */
+async function requestManualClick(tabId, selector, state, step, maxSteps, thought) {
+  // Highlight the target element so the user can see it
+  try {
+    await sendToTab(tabId, { type: "highlightForManualClick", selector });
+  } catch {
+    // best-effort — page may have navigated
+  }
+
+  broadcast({
+    type: "manualClickRequired",
+    selector,
+    step,
+    maxSteps,
+    thought,
+  });
+
+  // Poll until the user confirms or the task is aborted
+  return new Promise((resolve) => {
+    const checkInterval = setInterval(() => {
+      if (state.abort) {
+        clearInterval(checkInterval);
+        resolve({ aborted: true, success: false, error: "Aborted" });
+        return;
+      }
+      if (state.manualClickDone) {
+        clearInterval(checkInterval);
+        state.manualClickDone = false;
+        // Remove highlight
+        sendToTab(tabId, { type: "removeHighlight", selector }).catch(() => {});
+        broadcast({ type: "manualClickDone" });
+        resolve({ success: true, data: { manualClick: true, selector } });
+      }
+    }, 300);
+  });
 }
 
 async function fetchNextStep(serverUrl, body) {

@@ -24,6 +24,11 @@ const LazzySettings = (function () {
       baseUrl: "https://openrouter.ai/api/v1",
       model: "openai/gpt-4o-mini",
     },
+    groq: {
+      label: "Groq",
+      baseUrl: "https://api.groq.com/openai/v1",
+      model: "llama-3.3-70b-versatile",
+    },
     grok: {
       label: "Grok (xAI)",
       baseUrl: "https://api.x.ai/v1",
@@ -106,6 +111,7 @@ const LazzySettings = (function () {
   function detectProviderFromKey(apiKey) {
     const k = (apiKey || "").trim();
     if (k.startsWith("sk-or-") || k.startsWith("sk-or_")) return "openrouter";
+    if (k.startsWith("gsk_")) return "groq";
     if (k.startsWith("xai-")) return "grok";
     return null;
   }
@@ -116,6 +122,10 @@ const LazzySettings = (function () {
 
   function isOpenRouterBaseUrl(baseUrl) {
     return /openrouter\.ai/i.test(baseUrl || "");
+  }
+
+  function isGroqBaseUrl(baseUrl) {
+    return /api\.groq\.com/i.test(baseUrl || "");
   }
 
   /**
@@ -144,6 +154,11 @@ const LazzySettings = (function () {
         adjusted = true;
         reason = "OpenRouter model updated to provider/model format (e.g. openai/gpt-4o-mini).";
       }
+    }
+
+    if (detected === "groq" && !isGroqBaseUrl(baseUrl)) {
+      adjusted = true;
+      reason = "Groq key detected — switched Base URL to api.groq.com.";
     }
 
     if (detected === "grok" && isOpenAiBaseUrl(baseUrl)) {

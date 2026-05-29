@@ -24,6 +24,22 @@
         return getPageContext();
       case "executeAction":
         return executeAction(message);
+      case "highlightForManualClick": {
+        const el = queryElement(message.selector);
+        if (!el) return { success: false, error: `Element not found: ${message.selector}` };
+        el.scrollIntoView({ block: "center", behavior: "smooth" });
+        highlight(el);
+        // Add a persistent pulsing ring so the user can't miss it
+        el.classList.add("lazzywork-manual-target");
+        return { success: true };
+      }
+      case "removeHighlight": {
+        const el = queryElement(message.selector);
+        if (el) {
+          el.classList.remove(HIGHLIGHT_CLASS, "lazzywork-manual-target");
+        }
+        return { success: true };
+      }
       default:
         return { success: false, error: `Unknown message type: ${message.type}` };
     }
@@ -39,6 +55,16 @@
         outline-offset: 2px !important;
         background-color: rgba(79, 125, 245, 0.12) !important;
         transition: outline 0.2s ease;
+      }
+      .lazzywork-manual-target {
+        outline: 3px solid #f59e0b !important;
+        outline-offset: 3px !important;
+        background-color: rgba(245, 158, 11, 0.15) !important;
+        animation: lazzywork-pulse-ring 1.2s ease-in-out infinite !important;
+      }
+      @keyframes lazzywork-pulse-ring {
+        0%, 100% { outline-color: #f59e0b; outline-width: 3px; }
+        50%       { outline-color: #fbbf24; outline-width: 5px; }
       }
     `;
     (document.head || document.documentElement).appendChild(style);

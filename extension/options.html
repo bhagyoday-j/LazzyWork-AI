@@ -21,13 +21,14 @@
         <select id="provider-preset">
           <option value="openai">OpenAI</option>
           <option value="openrouter">OpenRouter</option>
+          <option value="groq">Groq</option>
           <option value="grok">Grok (xAI)</option>
           <option value="custom">Custom</option>
         </select>
 
         <label for="api-key">API Key</label>
         <div class="api-key-row">
-          <input type="password" id="api-key" autocomplete="off" placeholder="sk-… or OpenRouter key" />
+          <input type="password" id="api-key" autocomplete="off" placeholder="sk-… / sk-or-… / gsk_… / xai-…" />
           <button type="button" id="toggle-key" class="btn-icon" title="Show/hide key">Show</button>
         </div>
         <p id="key-hint" class="hint">Leave blank when saving to keep your existing key.</p>
@@ -41,12 +42,13 @@
         <p class="hint">
           OpenAI: <code>https://api.openai.com/v1</code> ·
           OpenRouter: <code>https://openrouter.ai/api/v1</code> ·
+          Groq: <code>https://api.groq.com/openai/v1</code> ·
           Grok (xAI): <code>https://api.x.ai/v1</code>
         </p>
 
         <label for="model">Model</label>
         <input type="text" id="model" placeholder="gpt-4o-mini" />
-        <p class="hint">OpenRouter example: <code>openai/gpt-4o-mini</code></p>
+        <p class="hint">OpenRouter example: <code>openai/gpt-4o-mini</code> · Groq example: <code>llama-3.3-70b-versatile</code></p>
       </fieldset>
 
       <fieldset>

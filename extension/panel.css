@@ -559,3 +559,99 @@ body {
   color: #5c6478;
   margin-right: 6px;
 }
+
+/* ── Manual click fallback ─────────────────────────────────────────────── */
+.manual-click-section {
+  margin: 10px 16px;
+  padding: 14px 16px;
+  background: rgba(245, 158, 11, 0.08);
+  border: 1.5px solid rgba(245, 158, 11, 0.45);
+  border-radius: 10px;
+  animation: slideIn 0.3s ease-out;
+}
+
+.manual-click-icon {
+  font-size: 28px;
+  text-align: center;
+  margin-bottom: 6px;
+  animation: bounce 1s ease-in-out infinite alternate;
+}
+
+@keyframes bounce {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-4px); }
+}
+
+.manual-click-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fcd34d;
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.manual-click-desc {
+  font-size: 12px;
+  color: #e2c97e;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+.manual-click-selector {
+  display: block;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  color: #fbbf24;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  border-radius: 5px;
+  padding: 5px 8px;
+  margin-bottom: 12px;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+
+.manual-click-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-manual-confirm {
+  flex: 1;
+  padding: 9px 12px;
+  font-size: 12px;
+  background: linear-gradient(135deg, #d97706, #f59e0b);
+  border: none;
+  border-radius: 7px;
+  color: #1a1a1a;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-manual-confirm:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+}
+
+.btn-manual-skip {
+  padding: 9px 12px;
+  font-size: 12px;
+  background: transparent;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 7px;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.btn-manual-skip:hover {
+  border-color: rgba(245, 158, 11, 0.6);
+  color: #fcd34d;
+}
+
+.status-waiting .value {
+  color: #fcd34d;
+  animation: pulse 1.5s infinite;
+}

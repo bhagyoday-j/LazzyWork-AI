@@ -27,6 +27,7 @@
           <select id="provider-preset">
             <option value="openai">OpenAI</option>
             <option value="openrouter">OpenRouter</option>
+            <option value="groq">Groq</option>
             <option value="grok">Grok (xAI)</option>
             <option value="custom">Custom</option>
           </select>
@@ -85,6 +86,19 @@
     <section class="thought-section">
       <h2>AI Thought</h2>
       <p id="thought-text" class="thought-box">—</p>
+    </section>
+
+    <section id="manual-click-section" class="manual-click-section hidden" role="alert" aria-live="assertive">
+      <div class="manual-click-icon">👆</div>
+      <p class="manual-click-title">Your help needed</p>
+      <p class="manual-click-desc" id="manual-click-desc">
+        The AI couldn't click the highlighted element. Please click it on the page, then press Continue.
+      </p>
+      <code class="manual-click-selector" id="manual-click-selector"></code>
+      <div class="manual-click-actions">
+        <button id="manual-click-confirm" type="button" class="btn-primary btn-manual-confirm">✓ Done, Continue</button>
+        <button id="manual-click-skip" type="button" class="btn-manual-skip">Skip this step</button>
+      </div>
     </section>
 
     <section class="log-section">

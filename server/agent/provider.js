@@ -5,6 +5,7 @@
 function detectProviderFromKey(apiKey) {
   const k = (apiKey || "").trim();
   if (k.startsWith("sk-or-") || k.startsWith("sk-or_")) return "openrouter";
+  if (k.startsWith("gsk_")) return "groq";
   if (k.startsWith("xai-")) return "grok";
   return null;
 }
@@ -22,6 +23,18 @@ function alignLlmConfig(llm) {
       return { apiKey, baseUrl: fixedBase, model: model || "openai/gpt-4o-mini" };
     }
     if (model && !model.includes("/")) model = `openai/${model}`;
+    return { apiKey, baseUrl, model };
+  }
+
+  if (detected === "groq") {
+    const fixedBase = "https://api.groq.com/openai/v1";
+    if (!/api\.groq\.com/i.test(baseUrl)) {
+      return {
+        apiKey,
+        baseUrl: fixedBase,
+        model: model || "llama-3.3-70b-versatile",
+      };
+    }
     return { apiKey, baseUrl, model };
   }
 
@@ -53,7 +66,10 @@ function formatLlmError(status, bodyText, llm) {
     if (key.startsWith("sk-or-") && /api\.openai\.com/i.test(baseUrl)) {
       message +=
         " Your key is from OpenRouter — set Base URL to https://openrouter.ai/api/v1 and pick provider OpenRouter.";
-    } else if (status === 401) {
+    } else if (key.startsWith("gsk_") && !/api\.groq\.com/i.test(baseUrl)) {
+      message +=
+        " Your key is from Groq — set Base URL to https://api.groq.com/openai/v1 and pick provider Groq.";
+    } else {
       message += " Check that your API key is valid and matches the Base URL provider.";
     }
   }

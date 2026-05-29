@@ -23,6 +23,11 @@ const els = {
   apiSaveStatus: $("api-save-status"),
   toggleKey: $("toggle-key"),
   tabWarning: $("tab-warning"),
+  manualClickSection: $("manual-click-section"),
+  manualClickDesc: $("manual-click-desc"),
+  manualClickSelector: $("manual-click-selector"),
+  manualClickConfirm: $("manual-click-confirm"),
+  manualClickSkip: $("manual-click-skip"),
 };
 
 let port = null;
@@ -170,6 +175,7 @@ function handleBackgroundMessage(msg) {
       break;
     case "complete":
       setRunning(false);
+      hideManualClickPrompt();
       setStatus(msg.success ? "Complete" : "Stopped", msg.success ? "done" : "");
       if (msg.thought) els.thought.textContent = msg.thought;
       if (msg.pageUrl) setPageLabel(formatPageUrl(msg.pageUrl));
@@ -178,14 +184,50 @@ function handleBackgroundMessage(msg) {
       break;
     case "error":
       setRunning(false);
+      hideManualClickPrompt();
       setStatus("Error", "error");
       els.thought.textContent = msg.message || "Unknown error";
       logActivity(`Error: ${msg.message}`);
+      break;
+    case "manualClickRequired":
+      showManualClickPrompt(msg.selector, msg.step, msg.maxSteps);
+      setStatus("Waiting for you…", "waiting");
+      logActivity(`⚠ Can't click [${msg.selector}] — please click it manually`);
+      break;
+    case "manualClickDone":
+      hideManualClickPrompt();
+      setStatus("Resuming…", "running");
       break;
     default:
       break;
   }
 }
+
+function showManualClickPrompt(selector, step, maxSteps) {
+  els.manualClickSelector.textContent = selector || "(unknown element)";
+  els.manualClickDesc.textContent =
+    `Step ${step}/${maxSteps}: The AI couldn't click the highlighted element on the page. ` +
+    `Please click it yourself, then press "Done, Continue".`;
+  els.manualClickSection.classList.remove("hidden");
+  els.manualClickConfirm.focus();
+}
+
+function hideManualClickPrompt() {
+  els.manualClickSection.classList.add("hidden");
+}
+
+els.manualClickConfirm.addEventListener("click", () => {
+  if (port) port.postMessage({ type: "manualClickConfirm" });
+  hideManualClickPrompt();
+  logActivity("✓ Manual click confirmed — resuming agent");
+});
+
+els.manualClickSkip.addEventListener("click", () => {
+  // Treat skip as a confirm so the agent moves on without blocking forever
+  if (port) port.postMessage({ type: "manualClickConfirm" });
+  hideManualClickPrompt();
+  logActivity("↷ Manual click skipped — agent will continue");
+});
 
 function formatPageUrl(url) {
   try {
