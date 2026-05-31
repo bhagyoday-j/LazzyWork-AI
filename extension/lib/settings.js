@@ -29,6 +29,11 @@ const LazzySettings = (function () {
       baseUrl: "https://api.groq.com/openai/v1",
       model: "llama-3.3-70b-versatile",
     },
+    gemini: {
+      label: "Gemini",
+      baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+      model: "gemini-2.0-flash",
+    },
     grok: {
       label: "Grok (xAI)",
       baseUrl: "https://api.x.ai/v1",
@@ -112,6 +117,7 @@ const LazzySettings = (function () {
     const k = (apiKey || "").trim();
     if (k.startsWith("sk-or-") || k.startsWith("sk-or_")) return "openrouter";
     if (k.startsWith("gsk_")) return "groq";
+    if (k.startsWith("AIza")) return "gemini";
     if (k.startsWith("xai-")) return "grok";
     return null;
   }
@@ -126,6 +132,10 @@ const LazzySettings = (function () {
 
   function isGroqBaseUrl(baseUrl) {
     return /api\.groq\.com/i.test(baseUrl || "");
+  }
+
+  function isGeminiBaseUrl(baseUrl) {
+    return /generativelanguage\.googleapis\.com/i.test(baseUrl || "");
   }
 
   /**
@@ -159,6 +169,11 @@ const LazzySettings = (function () {
     if (detected === "groq" && !isGroqBaseUrl(baseUrl)) {
       adjusted = true;
       reason = "Groq key detected — switched Base URL to api.groq.com.";
+    }
+
+    if (detected === "gemini" && !isGeminiBaseUrl(baseUrl)) {
+      adjusted = true;
+      reason = "Gemini key detected — switched Base URL to generativelanguage.googleapis.com.";
     }
 
     if (detected === "grok" && isOpenAiBaseUrl(baseUrl)) {

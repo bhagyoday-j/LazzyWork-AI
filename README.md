@@ -2,28 +2,29 @@
 
 Production-ready **agentic browser automation** for Chrome. Enter a natural-language task; the AI plans steps, executes DOM actions, observes results, and repeats until done.
 
-Similar in spirit to DoBrowser AI: prompt → plan → act → observe → loop.
+LazzyWork AI: prompt → plan → act → observe → loop.
 
 ## Architecture
 
 ```
-User (popup) → background.js → Node server → LLM (OpenAI-compatible)
-                    ↓                              ↑
-              content.js ← execute JSON action ← JSON step
+User (side panel) → background.js → Node server → LLM (OpenAI-compatible)
+                       ↓                              ↑
+                 content.js ← execute JSON action ← JSON step
 ```
 
 | Layer | Role |
 |--------|------|
-| **popup** | Task input, status, AI thought, activity log |
+| **side panel** | Task input, status, AI thought, activity log |
 | **background** | Agent loop (max 20 steps), tab messaging, backend calls |
 | **content** | `click`, `type`, `extract`, `navigate`, `wait`, highlight |
-| **server** | `planner` (LLM), `memory` (history), `executor` (response shape) |
+| **server** | `planner` (LLM), `memory` (history), `executor` (Tavily search) |
 
 ## Requirements
 
 - **Node.js** 18+ (for native `fetch`)
 - **Google Chrome** (Manifest V3)
-- An **API key** for any OpenAI-compatible endpoint (OpenAI, OpenRouter, xAI Grok, local LM Studio, etc.)
+- An **API key** for any OpenAI-compatible endpoint (OpenAI, OpenRouter, xAI Grok, Groq, Gemini, etc.)
+- (Optional) **Tavily API Key** for real-time web search capabilities
 
 ## Quick start
 
@@ -35,7 +36,7 @@ npm run icons    # optional: create placeholder extension icons
 npm start
 ```
 
-Server runs at **http://localhost:3847** (override with `PORT=4000 npm start`).
+Server runs at **http://localhost:3847** (override with `PORT=4000 npm start`). Native Node.js HTTP server (no external dependencies for routing).
 
 Verify:
 
@@ -59,6 +60,7 @@ curl http://localhost:3847/health
    - **Base URL** — provider chat completions base (see below)
    - **Model** — e.g. `gpt-4o-mini`, `openai/gpt-4o-mini` (OpenRouter)
    - **Backend URL** — `http://localhost:3847` (default)
+   - **Tavily API Key** — (Optional) for search action support
 
 Settings are stored in **`chrome.storage.local`** on your machine only.
 
@@ -74,6 +76,7 @@ Example prompts:
 - `Go to google.com and search for "weather in London"`
 - `Click the first link that contains "Documentation"`
 - `Extract the main heading text from this page`
+- `Search for the latest news about SpaceX using Tavily`
 
 ## Provider examples
 
@@ -82,7 +85,10 @@ Example prompts:
 | OpenAI | `https://api.openai.com/v1` | `gpt-4o-mini` |
 | OpenRouter | `https://openrouter.ai/api/v1` | `openai/gpt-4o-mini` |
 | xAI (Grok) | `https://api.x.ai/v1` | `grok-2-latest` |
-| LM Studio (local) | `http://localhost:1234/v1` | your loaded model id |
+| Groq | `https://api.groq.com/openai/v1` | `llama-3.3-70b-versatile` |
+| Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-2.0-flash` |
+| LM Studio | `http://localhost:1234/v1` | your loaded model id |
+| Tavily | (Set in its own field) | N/A (Search API) |
 
 OpenRouter may require extra headers in some setups; if requests fail, check their dashboard for model id and billing.
 
@@ -101,9 +107,16 @@ Each step must look like:
 }
 ```
 
-**Actions:** `click` | `type` | `navigate` | `extract` | `wait`
+**Actions:** `click` | `type` | `navigate` | `extract` | `wait` | `search`
 
 Set `"done": true` when the task is finished.
+
+## Manual Interaction
+
+If the agent is stuck or needs you to solve a CAPTCHA/login:
+1. The agent may highlight an element in **orange** and ask for manual help.
+2. Perform the action yourself in the browser tab.
+3. Click **"I've done it"** in the side panel to let the agent continue.
 
 ## API endpoints
 

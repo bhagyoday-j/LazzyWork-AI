@@ -38,7 +38,7 @@ async function loadSettings() {
     fields.apiKey.placeholder = `Saved (${LazzySettings.maskKey(stored.apiKey)}) — paste to replace`;
     keyHint.textContent = "Key is stored. Leave blank to keep it; paste a new key to replace.";
   } else {
-    fields.apiKey.placeholder = "sk-… / sk-or-… / gsk_… / xai-…";
+    fields.apiKey.placeholder = "sk-… / sk-or-… / gsk_… / AIza… / xai-…";
     keyHint.textContent = "Enter your API key and click Save.";
   }
 }

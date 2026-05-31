@@ -256,6 +256,9 @@ async function handleStartTask(task, settings, port) {
         await sleep(1500);
         const updated = await chrome.tabs.get(tab.id);
         if (updated?.url) pageContext.url = updated.url;
+      } else {
+        // Small inter-step delay to avoid hammering rate-limited APIs
+        await sleep(800);
       }
     }
 

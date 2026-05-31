@@ -6,6 +6,7 @@ function detectProviderFromKey(apiKey) {
   const k = (apiKey || "").trim();
   if (k.startsWith("sk-or-") || k.startsWith("sk-or_")) return "openrouter";
   if (k.startsWith("gsk_")) return "groq";
+  if (k.startsWith("AIza")) return "gemini";
   if (k.startsWith("xai-")) return "grok";
   return null;
 }
@@ -33,6 +34,18 @@ function alignLlmConfig(llm) {
         apiKey,
         baseUrl: fixedBase,
         model: model || "llama-3.3-70b-versatile",
+      };
+    }
+    return { apiKey, baseUrl, model };
+  }
+
+  if (detected === "gemini") {
+    const fixedBase = "https://generativelanguage.googleapis.com/v1beta/openai";
+    if (!/generativelanguage\.googleapis\.com/i.test(baseUrl)) {
+      return {
+        apiKey,
+        baseUrl: fixedBase,
+        model: model || "gemini-2.0-flash",
       };
     }
     return { apiKey, baseUrl, model };
@@ -69,6 +82,9 @@ function formatLlmError(status, bodyText, llm) {
     } else if (key.startsWith("gsk_") && !/api\.groq\.com/i.test(baseUrl)) {
       message +=
         " Your key is from Groq — set Base URL to https://api.groq.com/openai/v1 and pick provider Groq.";
+    } else if (key.startsWith("AIza") && !/generativelanguage\.googleapis\.com/i.test(baseUrl)) {
+      message +=
+        " Your key is from Google Gemini — set Base URL to https://generativelanguage.googleapis.com/v1beta/openai and pick provider Google Gemini.";
     } else {
       message += " Check that your API key is valid and matches the Base URL provider.";
     }
